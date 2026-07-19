@@ -1,0 +1,23 @@
+name: Deploy Static Dashboard to GitHub Pages
+
+on:
+  push:
+    branches:
+      - main
+
+# Grant write permissions to publish to the gh-pages branch
+permissions:
+  contents: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Deploy frontend static files
+        uses: JamesIves/github-pages-deploy-action@v4
+        with:
+          folder: src/static     # Deploy only this folder containing index.html, style.css, app.js
+          branch: gh-pages       # Deploy to the gh-pages branch

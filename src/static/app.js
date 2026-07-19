@@ -1,6 +1,12 @@
+// Configuration: Set this to your deployed FastAPI backend URL (e.g. "https://edugenie-api.onrender.com") when hosting on GitHub Pages
+const API_BASE_URL = window.location.hostname === "127.0.0.1" || window.location.hostname === "localhost"
+    ? ""
+    : "https://your-backend-api-url.onrender.com"; // Replace with your actual production backend URL
+
 // Application State
 let chatHistory = [];
 let uploadedFiles = [];
+
 let activeCacheName = null;
 let activeCacheFile = null;
 let attachedImageFile = null;
@@ -115,7 +121,7 @@ async function handleFileUpload(file) {
     formData.append("file", file);
 
     try {
-        const response = await fetch("/api/upload", {
+        const response = await fetch(`${API_BASE_URL}/api/upload`, {
             method: "POST",
             body: formData
         });
@@ -204,7 +210,7 @@ async function handleCreateCache() {
     lucide.createIcons();
     
     try {
-        const response = await fetch("/api/cache", {
+        const response = await fetch(`${API_BASE_URL}/api/cache`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
@@ -373,7 +379,7 @@ async function streamSocraticResponse(prompt, imageFile) {
     }
 
     try {
-        const response = await fetch("/api/chat", {
+        const response = await fetch(`${API_BASE_URL}/api/chat`, {
             method: "POST",
             body: formData
         });
