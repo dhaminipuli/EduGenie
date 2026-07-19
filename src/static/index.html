@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduGenie | Socratic AI Learning Assistant</title>
+    
+    <!-- Design assets: Inter font, Lucide Icons, and Marked.js (Markdown renderer) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Column: Content Ingestion & Caching Dashboard -->
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="logo-glow"></div>
+                <i data-lucide="sparkles" class="logo-icon"></i>
+                <div class="brand-text">
+                    <h1>EduGenie</h1>
+                    <span>Socratic Tutor</span>
+                </div>
+            </div>
+            
+            <div class="sidebar-section">
+                <h2><i data-lucide="book-open"></i> Course Ingestion</h2>
+                <p class="section-desc">Upload large textbooks, syllabus plans, or audio lectures. Files are indexed natively on Gemini via the Files API.</p>
+                
+                <div class="upload-zone" id="uploadZone">
+                    <input type="file" id="assetInput" accept=".pdf,.txt,.mp3,.wav" style="display: none;">
+                    <i data-lucide="cloud-upload" class="upload-icon"></i>
+                    <p>Drag & drop or <span>browse files</span></p>
+                    <span class="file-limits">PDF, TXT, MP3 (Max 50MB)</span>
+                </div>
+
+                <div class="file-list" id="fileList">
+                    <!-- Dynamic File Items here -->
+                    <div class="empty-state">No files uploaded yet</div>
+                </div>
+            </div>
+
+            <div class="sidebar-section">
+                <h2><i data-lucide="zap"></i> Gemini Context Cache</h2>
+                <p class="section-desc">Cache active textbook assets directly inside Gemini's high-speed memory. Substantially reduces latency and API token costs.</p>
+                
+                <div class="cache-selector-container">
+                    <select id="cacheSelector" disabled>
+                        <option value="">Select a file to cache...</option>
+                    </select>
+                    <button class="btn btn-primary" id="btnCreateCache" disabled>
+                        <i data-lucide="database"></i> Cache Asset (30m)
+                    </button>
+                </div>
+
+                <div class="active-cache-card" id="activeCacheCard" style="display: none;">
+                    <div class="cache-header">
+                        <span class="status-indicator online"></span>
+                        <strong>Active Gemini Cache</strong>
+                    </div>
+                    <div class="cache-body">
+                        <p id="activeCacheLabel">Physics_Ch1.pdf</p>
+                        <code id="activeCacheName">cached-contents/98d...</code>
+                    </div>
+                    <button class="btn btn-outline-danger btn-sm" id="btnClearCache">
+                        <i data-lucide="trash-2"></i> Clear Active Cache
+                    </button>
+                </div>
+            </div>
+
+            <div class="sidebar-footer">
+                <div class="tutor-mode">
+                    <i data-lucide="shield-check" class="status-icon"></i>
+                    <div>
+                        <strong>Socratic Guardrails Active</strong>
+                        <span>Guides students to answers</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Panel: Socratic Dialogue Workspace -->
+        <main class="chat-workspace">
+            <header class="chat-header">
+                <div class="tutor-status">
+                    <div class="avatar">EG</div>
+                    <div>
+                        <h2>Socratic Assistant</h2>
+                        <div class="status-row">
+                            <span class="status-dot"></span>
+                            <span class="status-text">Gemini 1.5 Flash Active</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="workspace-actions">
+                    <button class="btn btn-outline" id="btnResetChat">
+                        <i data-lucide="rotate-ccw"></i> Reset Dialogue
+                    </button>
+                </div>
+            </header>
+
+            <!-- Chat Message Feed -->
+            <div class="chat-feed" id="chatFeed">
+                <div class="message system-intro">
+                    <div class="message-content">
+                        <h3>Welcome to your Socratic Workspace! 👋</h3>
+                        <p>I am EduGenie, your interactive learning assistant. Instead of giving you the answers directly, I'm here to help you break down math, science, and reading problems so you can solve them yourself.</p>
+                        <p class="hint-text">💡 Tip: Upload a screenshot of a handwritten math proof, or index a textbook in the sidebar to ask questions about your syllabus material!</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Image preview box (if homework image uploaded) -->
+            <div class="media-preview-container" id="mediaPreviewContainer" style="display: none;">
+                <div class="preview-card">
+                    <img id="imagePreview" src="" alt="Homework Upload">
+                    <button class="btn-close" id="btnRemoveImage" title="Remove attachment">
+                        <i data-lucide="x"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Chat Input Area -->
+            <footer class="chat-input-container">
+                <form id="chatForm" class="chat-input-form">
+                    <input type="file" id="imageInput" accept="image/*" style="display: none;">
+                    
+                    <button type="button" class="btn-attach" id="btnAttachImage" title="Attach homework photo / handwritten note">
+                        <i data-lucide="image"></i>
+                    </button>
+                    
+                    <textarea 
+                        id="chatInput" 
+                        placeholder="Ask a question or explain where you're stuck..." 
+                        rows="1"
+                        required
+                    ></textarea>
+                    
+                    <button type="submit" class="btn-send" id="btnSend" title="Send message">
+                        <i data-lucide="send"></i>
+                    </button>
+                </form>
+            </footer>
+        </main>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

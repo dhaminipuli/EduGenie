@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+ENV/
+
+# Project Specific
+.env
+temp_uploads/
+*.log
+.system_generated/
+*.zip
+*.exe
+*.7z
